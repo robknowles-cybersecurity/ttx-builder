@@ -104,6 +104,7 @@
 
   function injectBlock(inject, forHandout) {
     var box = el('article', 'inject inject--' + inject.kind);
+    box.setAttribute('aria-label', injectLabel(inject.kind) + ', section ' + inject.sectionNum);
 
     var chrome = el('div', 'inject__chrome');
     chrome.appendChild(el('span', null, injectLabel(inject.kind)));
@@ -316,7 +317,8 @@
     ex.sections.forEach(function (section) {
       var art = el('article', 'section' + (section.redHerring ? ' section--herring' : ''));
 
-      var head = el('div', 'section__head');
+      var head = el('h3', 'section__head');
+      head.appendChild(el('span', 'sr-only', 'Section '));
       head.appendChild(el('span', 'section__num', String(section.num)));
       var kind = el('span', 'section__kind', KIND_LABEL[section.type] || section.type);
       head.appendChild(kind);
@@ -360,6 +362,7 @@
   /* -- role sheets --------------------------------------------------------- */
 
   function renderRoles(ex, mount) {
+    mount.appendChild(el('h2', 'sr-only', 'Role sheets'));
     mount.appendChild(printBar('Print all role sheets'));
 
     if (!ex.roleSheets.length) {
@@ -411,6 +414,7 @@
   /* -- inject handouts ----------------------------------------------------- */
 
   function renderInjects(ex, mount) {
+    mount.appendChild(el('h2', 'sr-only', 'Inject handouts'));
     mount.appendChild(printBar('Print all handouts'));
 
     if (!ex.injects.length) {
@@ -469,19 +473,33 @@
   function wireTabs() {
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[role="tab"]'));
 
-    function show(target) {
+    function show(target, moveFocus) {
       tabs.forEach(function (tab) {
         var panel = document.getElementById(tab.getAttribute('aria-controls'));
         var active = (tab === target);
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        /* Roving tabindex: one tab stop for the tablist, arrows move within it. */
+        tab.tabIndex = active ? 0 : -1;
         if (panel) { panel.hidden = !active; }
       });
+      if (moveFocus) { target.focus(); }
       window.scrollTo(0, 0);
     }
 
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () { show(tab); });
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { show(tab, false); });
+      tab.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight') { next = tabs[(index + 1) % tabs.length]; }
+        else if (event.key === 'ArrowLeft') { next = tabs[(index + tabs.length - 1) % tabs.length]; }
+        else if (event.key === 'Home') { next = tabs[0]; }
+        else if (event.key === 'End') { next = tabs[tabs.length - 1]; }
+        if (next) { event.preventDefault(); show(next, true); }
+      });
     });
+
+    var initial = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+    tabs.forEach(function (tab) { tab.tabIndex = (tab === initial) ? 0 : -1; });
   }
 
   /* -- failure ------------------------------------------------------------- */
@@ -535,7 +553,16 @@
 
         var deck = document.getElementById('deck');
         if (deck && window.TTXDeck) {
-          deck.addEventListener('click', function () { window.TTXDeck.build(ex); });
+          deck.addEventListener('click', function () {
+            var live = document.getElementById('deck-status');
+            if (live) { live.textContent = 'Building the slide deck. The download starts when it is ready.'; }
+            Promise.resolve(window.TTXDeck.build(ex)).then(function (ok) {
+              if (live) {
+                live.textContent = ok ? 'The slide deck was built and the download has started.'
+                                      : 'The slide deck could not be built.';
+              }
+            });
+          });
         } else if (deck) {
           deck.disabled = true;
           deck.textContent = 'Deck export unavailable';

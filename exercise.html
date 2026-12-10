@@ -19,7 +19,9 @@
 </head>
 <body>
 
-<nav class="viewbar no-print" aria-label="Exercise views">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<nav class="viewbar no-print" aria-label="Exercise navigation">
   <div class="viewbar__group" role="tablist" aria-label="Exercise views">
     <button type="button" class="tab" role="tab" id="tab-gamebook" aria-controls="view-gamebook" aria-selected="true">Facilitator gamebook</button>
     <button type="button" class="tab" role="tab" id="tab-roles"    aria-controls="view-roles"    aria-selected="false">Role sheets</button>
@@ -42,17 +44,19 @@
   </div>
 </header>
 
-<main class="wrap" id="main">
+<main class="wrap" id="main" tabindex="-1">
 
-  <div class="notice" id="status">
+  <div class="notice" id="status" role="status">
     <p class="notice__head">Assembling</p>
     <p>Reading the scenario and setting the dials&hellip;</p>
   </div>
+  <noscript><p class="notice">This page needs JavaScript to assemble the exercise in your browser. Nothing is sent anywhere.</p></noscript>
+  <p class="sr-only" id="deck-status" role="status"></p>
 
-  <section class="view" id="view-gamebook" role="tabpanel" aria-labelledby="tab-gamebook"></section>
-  <section class="view" id="view-roles"    role="tabpanel" aria-labelledby="tab-roles"    hidden></section>
-  <section class="view" id="view-injects"  role="tabpanel" aria-labelledby="tab-injects"  hidden></section>
-  <section class="view" id="view-aar"      role="tabpanel" aria-labelledby="tab-aar"      hidden></section>
+  <section class="view" id="view-gamebook" role="tabpanel" aria-labelledby="tab-gamebook" tabindex="0"></section>
+  <section class="view" id="view-roles"    role="tabpanel" aria-labelledby="tab-roles" tabindex="0"    hidden></section>
+  <section class="view" id="view-injects"  role="tabpanel" aria-labelledby="tab-injects" tabindex="0"  hidden></section>
+  <section class="view" id="view-aar"      role="tabpanel" aria-labelledby="tab-aar" tabindex="0"      hidden></section>
 
   <footer class="foot">
     <p>Generated in your browser from a static scenario file. Nothing you selected was sent anywhere.</p>

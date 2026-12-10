@@ -324,6 +324,22 @@ The optional directory argument is how the rule itself is tested — point it at
 a directory of deliberately broken fixtures outside `content/` and confirm each
 one fails for the reason you expect.
 
+### Accessibility check
+
+```sh
+node tools/a11y-check.mjs            # from the repo root
+node tools/a11y-check.mjs <dir>      # check a copy of the tree (for testing the check)
+```
+
+Node standard library only. A static WCAG 2.2 A/AA check: page language and
+titles, skip link, landmarks and heading order, labels and names, id
+references, the contrast of every colour pair the stylesheet uses (computed
+from the `:root` tokens, so changing a colour re-runs the sum), focus
+styles, the sticky bar's scroll padding, minimum font size, and the keyboard
+and live-region behaviour of the exercise page. Exits non-zero on any finding.
+It does not run a browser and does not replace a keyboard and screen-reader
+pass.
+
 ### Authoring checklist
 
 1. Write `content/<id>.json` against the schema above. Set `meta.track` if the

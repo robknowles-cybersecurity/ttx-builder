@@ -18,7 +18,7 @@
   --paper-deep:   #e7d9be;   /* shadowed edge / rule */
   --ink:          #1d1815;   /* warm near-black, like worn letterpress */
   --ink-soft:     #4a4038;
-  --ink-faint:    #7d7061;
+  --ink-faint:    #6b5f51;   /* 5.2:1 on --paper (was #7d7061, 4.0:1) */
 
   /* -- the banner -------------------------------------------------------- */
   --signal:       #b0202a;   /* paperback red */
@@ -46,7 +46,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* The sticky view bar must never cover the element that has keyboard focus
+     (WCAG 2.4.11), so scrolling a focused element into view leaves room. */
+  scroll-padding-top: 8rem;
+}
 
 body {
   margin: 0;
@@ -59,6 +64,7 @@ body {
   font-family: var(--body);
   font-size: 17px;
   line-height: 1.62;
+  overflow-wrap: break-word;
 }
 
 img { max-width: 100%; height: auto; }
@@ -70,6 +76,43 @@ a:hover { color: var(--signal); }
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* --focus is only 3.2:1 on the dark view bar; use the cream there. */
+.viewbar :focus-visible { outline-color: var(--paper); }
+
+/* A card's radio sits inside the face; show focus on the whole card too. */
+.card input[type="radio"]:focus-visible ~ .card__face {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Visually hidden, still read by assistive technology. */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Bypass block (WCAG 2.4.1): off-screen until it takes focus. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--knock);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 0.6rem 1rem;
+  font-family: var(--display);
+  font-weight: 700;
+}
+.skip-link:focus { top: 0.5rem; }
+
+main:focus { outline: none; }
 
 /* ==========================================================================
    The banner — original composition
@@ -94,11 +137,10 @@ a:hover { color: var(--signal); }
 
 .banner__kicker {
   font-family: var(--display);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   margin: 0 0 0.5rem;
-  opacity: 0.92;
 }
 
 .banner__title {
@@ -124,7 +166,6 @@ a:hover { color: var(--signal); }
   font-style: italic;
   font-size: 1rem;
   margin: 0;
-  opacity: 0.95;
 }
 
 /* ==========================================================================
@@ -300,8 +341,9 @@ a:hover { color: var(--signal); }
 
 .card input[type="radio"] {
   position: absolute;
-  top: 0.85rem; left: 0.85rem;
+  top: 0.75rem; left: 0.8rem;
   margin: 0;
+  width: 1.25rem; height: 1.25rem;   /* 2.5.8 target size */
 }
 
 .card__face {
@@ -342,7 +384,7 @@ a:hover { color: var(--signal); }
   display: inline-block;
   margin-top: 0.5rem;
   font-family: var(--display);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   background: var(--ink);
@@ -366,7 +408,7 @@ a:hover { color: var(--signal); }
   cursor: pointer;
 }
 
-.opt input { margin: 0.32rem 0 0; flex: none; }
+.opt input { margin: 0.2rem 0 0; flex: none; width: 1.25rem; height: 1.25rem; }
 
 .opt__label { display: block; }
 
@@ -392,7 +434,7 @@ a:hover { color: var(--signal); }
   cursor: pointer;
 }
 
-.toggle input { margin: 0.35rem 0 0; flex: none; }
+.toggle input { margin: 0.2rem 0 0; flex: none; width: 1.25rem; height: 1.25rem; }
 
 .toggle__name {
   font-family: var(--display);
@@ -543,7 +585,7 @@ a:hover { color: var(--signal); }
   padding-top: 0.22rem;
 }
 
-.specsheet dd { margin: 0; }
+.specsheet dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 /* -- numbered sections ---------------------------------------------------- */
 
@@ -556,6 +598,8 @@ a:hover { color: var(--signal); }
 .section:last-child { border-bottom: 0; }
 
 .section__head {
+  font-size: inherit;
+  font-weight: inherit;
   display: flex;
   align-items: baseline;
   gap: 0.8rem;
@@ -576,7 +620,7 @@ a:hover { color: var(--signal); }
 
 .section__kind {
   font-family: var(--display);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -590,7 +634,7 @@ a:hover { color: var(--signal); }
 
 .herring-flag {
   font-family: var(--display);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   background: var(--ink-faint);
@@ -673,7 +717,7 @@ a:hover { color: var(--signal); }
 
 .qblock__head {
   font-family: var(--display);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -709,7 +753,7 @@ a:hover { color: var(--signal); }
 
 .coaching__head {
   font-family: var(--display);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -732,7 +776,7 @@ a:hover { color: var(--signal); }
 
 .sheet__kicker {
   font-family: var(--display);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -807,7 +851,7 @@ a:hover { color: var(--signal); }
 
 .inject__chrome {
   font-family: var(--display);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   padding: 0.35rem 0.8rem;
@@ -825,7 +869,7 @@ a:hover { color: var(--signal); }
   font-size: 0.88rem;
 }
 
-.inject__meta div { margin: 0 0 0.2rem; }
+.inject__meta div { margin: 0 0 0.2rem; overflow-wrap: anywhere; }
 .inject__meta b { display: inline-block; min-width: 5.2rem; }
 
 .inject__body {
@@ -959,7 +1003,7 @@ a:hover { color: var(--signal); }
 
 .notice__head {
   font-family: var(--display);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   margin: 0 0 0.35rem;
@@ -1154,7 +1198,7 @@ a.btn {
   margin: 0 0 0.8rem;
 }
 
-.sources__list { margin: 0; padding-left: 1.1rem; }
+.sources__list { margin: 0; padding-left: 1.1rem; overflow-wrap: anywhere; }
 
 .sources__list li {
   margin-bottom: 0.55rem;
