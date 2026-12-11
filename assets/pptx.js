@@ -229,7 +229,7 @@ window.TTXDeck = (function () {
   function build(ex) {
     if (typeof PptxGenJS !== 'function') {
       window.alert('The deck library did not load, so the deck cannot be built. The printable views are unaffected.');
-      return;
+      return false;
     }
 
     var pptx = new PptxGenJS();
@@ -611,8 +611,11 @@ window.TTXDeck = (function () {
     });
 
     var fileName = 'ttx-' + ex.meta.id + '-' + ex.selections.duration + 'min.pptx';
-    return pptx.writeFile({ fileName: fileName }).catch(function (error) {
+    return pptx.writeFile({ fileName: fileName }).then(function () {
+      return true;
+    }, function (error) {
       window.alert('The deck could not be written: ' + error.message);
+      return false;
     });
   }
 

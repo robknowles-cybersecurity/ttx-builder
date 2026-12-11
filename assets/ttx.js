@@ -39,6 +39,7 @@
     var box = document.createElement('div');
     box.className = 'notice';
     box.id = 'console-warning';
+    box.setAttribute('role', 'alert');
 
     var head = document.createElement('p');
     head.className = 'notice__head';
@@ -52,10 +53,23 @@
     var actions = form.querySelector('.actions');
     form.insertBefore(box, actions);
     box.scrollIntoView({ block: 'center' });
+
+    /* Tie the message to the field it is about and put the keyboard there. */
+    var firstRole = form.querySelector('input[name="roles"]');
+    if (firstRole) {
+      var group = firstRole.closest('fieldset');
+      if (group) { group.setAttribute('aria-describedby', 'console-warning'); }
+      firstRole.focus({ preventScroll: true });
+    }
   }
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
+
+    var oldWarning = document.getElementById('console-warning');
+    if (oldWarning) { oldWarning.parentNode.removeChild(oldWarning); }
+    Array.prototype.forEach.call(form.querySelectorAll('fieldset[aria-describedby="console-warning"]'),
+      function (fs) { fs.removeAttribute('aria-describedby'); });
 
     var roles = checkedList('roles');
     if (!roles.length) {
